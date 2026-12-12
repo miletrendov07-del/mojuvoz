@@ -1,4 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7NJG66Q"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <title>Мој Увоз · Увоз на возила од Швајцарија и Германија до таблички</title>
 <meta name="description" content="Увоз на половни коли, комбиња, камиони и градежни машини од Швајцарија и Германија во Македонија. Вкупна цена до таблички однапред, проверка по шасија и јасен ценовник.">
 <link rel="canonical" href="https://mojuvoz.com/">
@@ -264,6 +270,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;
  .mbar .btn{flex:1;padding:15px 10px;font-size:15px}
 }
 .swipe{display:none;font-family:var(--mono);font-size:12px;color:var(--muted);margin:-14px 0 14px}
+
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:8px;scroll-margin-top:80px}
+.calc-t{font-family:var(--display);font-size:18px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.cgrid{grid-template-columns:1fr}}
+.cf{display:grid;gap:6px;font-weight:700;font-size:14px}
+.cf input,.cf select{font:500 16px var(--body);padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+.cres{margin-top:12px;display:grid;gap:10px}
+.cres .tbl td:last-child{white-space:normal;text-align:right}
+@media (max-width:600px){.calc{padding:16px}.cres .tbl th,.cres .tbl td{padding:10px 10px;font-size:14px}}
+.ctot{background:var(--navy);color:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ctot b{font-family:var(--display);font-size:20px;color:var(--orange)}
+.cwarn{border-left:4px solid var(--warn);background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--fg)}
 /* added: lists, examples, link cards */
 .chk{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .chk li{position:relative;padding-left:26px;color:var(--muted);font-size:15px}
@@ -298,7 +317,7 @@ details p a{color:var(--fg)}
    <li><a href="#kako">Како работи</a></li>
    <li><a href="#ceni">Цени</a></li>
    <li><a href="#primeri">Примери</a></li>
-   <li><a href="#trosoci">Трошоци</a></li>
+   <li><a href="#kalkulator">Калкулатор</a></li>
    <li><a href="#proverka">Проверка</a></li>
    <li><a href="#modeli">Модели</a></li>
   </ul>
@@ -330,6 +349,7 @@ details p a{color:var(--fg)}
     <li>Шпедитер, преглед, регистрација<em>фиксно</em></li>
    </ol>
    <p class="foot">Давачките се пресметуваат според каталошката вредност на возилото, не според цената што сте ја платиле.</p>
+   <a class="btn btn-primary" href="#kalkulator" style="margin-top:14px;width:100%">Пресметај бесплатно</a>
   </aside>
  </div>
 </div>
@@ -564,11 +584,23 @@ details p a{color:var(--fg)}
    </table>
    </div>
   </div>
-  <div class="note">
-   <b>Пред да купите</b>
-   <p>Пресметајте ги давачките на официјалниот калкулатор на Царинската управа, па додајте превоз и регистрација.</p>
-   <p>Проверете дали возилото ги исполнува условите за хомологација. Ако не ги исполнува, нема да може да се регистрира.</p>
-   <p>Доказ за потекло од ЕУ е EUR.1 или изјава на фактурата. Без него плаќате 5% царина.</p>
+  <div class="calc" id="kalkulator">
+   <b class="calc-t">Бесплатен калкулатор</b>
+   <p class="hint" style="margin:0 0 6px">Општа проценка на давачките до таблички. За точна бројка по шасија, побарајте прецизна пресметка.</p>
+   <form id="calcForm" novalidate>
+    <div class="cgrid">
+     <label class="cf">Цена на возилото (€)<input id="cCena" inputmode="numeric" placeholder="пр. 5.000"></label>
+     <label class="cf">Од каде<select id="cOd"><option value="ch">Швајцарија</option><option value="de">Германија</option></select></label>
+     <label class="cf">Гориво<select id="cGor"><option value="d">Дизел</option><option value="b">Бензин / ТНГ</option><option value="ph">Plug-in хибрид</option><option value="e">Електрично</option></select></label>
+     <label class="cf">CO₂ (g/km)<input id="cCo2" inputmode="numeric" placeholder="пр. 130"></label>
+     <label class="cf">Мерење на CO₂<select id="cStd"><option value="n">NEDC (постари, до околу 2018)</option><option value="w">WLTP (понови)</option></select></label>
+     <label class="cf">Потекло<select id="cPot"><option value="5">Без доказ / не е од ЕУ (5%)</option><option value="0">Произведено во ЕУ, со доказ (0%)</option></select></label>
+    </div>
+    <p class="hint" style="margin:8px 0 0">CO₂ пишува во сообраќајната или во огласот. Ако не го знаете, оставете празно: царината тогаш смета 400 g/km.</p>
+    <p class="err" id="calcErr" hidden></p>
+    <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px">Пресметај</button>
+   </form>
+   <div id="calcOut" aria-live="polite"></div>
   </div>
  </div>
 </section>
@@ -1347,7 +1379,7 @@ reqForm.addEventListener('submit', e => {
     .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || j.success === false || j.success === 'false') throw new Error(); }))
     .then(() => {
       reqDone.textContent = `Ви благодариме, ${ime}! Барањето е испратено. Ќе ви се јавиме на ${tel} наскоро.`;
-      reqDone.hidden = false; reqForm.reset(); document.getElementById('linkBox').hidden = true; syncTip();
+      reqDone.hidden = false; try { gtag('event', 'generate_lead', {form: 'barane'}); } catch (e) {} reqForm.reset(); document.getElementById('linkBox').hidden = true; syncTip();
     })
     .catch(() => { reqErr.textContent = 'Барањето не се испрати. Проверете ја интернет врската и обидете се повторно.'; reqErr.hidden = false; })
     .finally(() => { btn.disabled = false; btn.textContent = 'Испрати барање'; });
@@ -1355,6 +1387,51 @@ reqForm.addEventListener('submit', e => {
 
 (() => { const b = document.getElementById('nedelaBtn'); if (!b) return;
   b.addEventListener('click', () => { const m = document.getElementById('model'); if (m && !m.value.trim()) m.value = 'Škoda Octavia 2 1.9 TDI'; const k = document.getElementById('t-kola'); if (k) k.checked = true; }); })();
+
+(() => {
+  const f = document.getElementById('calcForm'); if (!f) return;
+  const out = document.getElementById('calcOut'), err = document.getElementById('calcErr');
+  const KURS = 61.5;
+  // Уредба, Сл. весник 220/2023: [до NEDC, до WLTP, бензин, дизел]
+  const T = [[0,0,0,0],[50,63,8,15],[75,94,15,30],[90,113,30,60],[100,123,45,90],[110,135,60,120],[130,153,75,150],[140,160,105,195],[150,172,180,270],[170,188,265,375],[190,210,390,510],[225,249,495,605],[255,282,590,750],[1e9,1e9,695,880]];
+  const V = [[10000,0],[12000,1],[14000,2],[16000,4],[18000,6],[20000,8],[23000,10],[26000,12],[29000,14],[32000,16],[35000,17],[40000,18],[50000,19],[1e12,20]];
+  const num = v => parseFloat(String(v).replace(/[^\d,\.]/g,'').replace(/\./g,'').replace(',', '.'));
+  const den = n => Math.round(n).toLocaleString('de-DE') + ' ден';
+  const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
+  f.addEventListener('submit', e => {
+    e.preventDefault(); err.hidden = true;
+    const cena = num(document.getElementById('cCena').value);
+    if (!cena || cena < 100) { err.textContent = 'Внесете ја цената на возилото во евра.'; err.hidden = false; out.innerHTML=''; return; }
+    const gor = document.getElementById('cGor').value, std = document.getElementById('cStd').value;
+    let co2 = num(document.getElementById('cCo2').value); const bezCo2 = !co2; if (bezCo2) co2 = 400;
+    const prevoz = 950, carStapka = +document.getElementById('cPot').value / 100;
+    const osnovaE = cena + prevoz, B = osnovaE * KURS;
+    const carina = B * carStapka;
+    let k = 0;
+    if (gor !== 'e') { const col = std === 'w' ? 1 : 0; const row = T.find(r => co2 <= r[col]) || T[T.length-1]; k = gor === 'd' ? row[3] : row[2]; if (co2 === 0) k = 0; }
+    const vPct = (V.find(r => osnovaE <= r[0]) || V[V.length-1])[1];
+    let dmv = gor === 'e' ? 0 : osnovaE * vPct / 100 * KURS + co2 * k;
+    if (gor === 'ph') dmv *= 0.5;
+    const taksa = 1500, ddv = 0.18 * (B + carina + dmv + taksa), vk = carina + dmv + taksa + ddv;
+    const vkE = vk / KURS, minE = cena + prevoz + vkE + 200, maxE = cena + prevoz + vkE + 400;
+    out.innerHTML = `<div class="cres">
+     <table class="tbl"><tbody>
+      <tr><td>Царина ${Math.round(carStapka*100)}%</td><td>${den(carina)}</td></tr>
+      <tr><td>Данок на моторни возила${vPct ? ' (вредност ' + vPct + '% + CO₂)' : ' (CO₂)'}</td><td>${den(dmv)}</td></tr>
+      <tr><td>Такса</td><td>${den(taksa)}</td></tr>
+      <tr><td>ДДВ 18%</td><td>${den(ddv)}</td></tr>
+      <tr><td><b>Давачки вкупно</b></td><td><b>${den(vk)} ≈ ${eur(vkE)}</b></td></tr>
+      <tr><td>Превоз со шлеп</td><td>${eur(prevoz)}</td></tr>
+      <tr><td>Шпедитер, хомологација, регистрација</td><td>околу 200–400 €</td></tr>
+     </tbody></table>
+     <div class="ctot"><span>Вкупно до таблички, со возилото</span><b>${eur(minE)} – ${eur(maxE)}</b></div>
+     ${bezCo2 ? '<p class="cwarn">Без CO₂ пресметано е со 400 g/km, како што прави царината. Ако во документите има CO₂, давачките ќе бидат помали.</p>' : ''}
+     <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
+     <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 15 €</a>, која се одбива ако продолжите со увозот.</p>
+    </div>`;
+    try { gtag('event', 'kalkulator', {cena: Math.round(cena)}); } catch (e2) {}
+  });
+})();
 </script>
 
 </body></html>
