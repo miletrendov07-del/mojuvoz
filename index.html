@@ -101,6 +101,10 @@ section{padding-block:80px}
 .err{color:var(--warn);font-weight:600;font-size:14px;margin-top:10px}
 .vin ul{margin:16px 0 0;padding-left:20px;color:var(--muted)}
 .vin ul li{margin:4px 0}
+.calc-vin{display:flex;gap:12px;align-items:center;border:1.5px solid var(--orange);border-radius:12px;padding:12px 14px;background:var(--surface);text-decoration:none;color:var(--fg)}
+.calc-vin b.pct{font-family:var(--display);font-size:22px;color:var(--orange);white-space:nowrap}
+.calc-vin span{font-size:14px;line-height:1.4}
+.calc-vin em{font-style:normal;font-weight:800;color:var(--orange);white-space:nowrap}
 .coupon{display:flex;align-items:stretch;margin-top:16px;border-radius:14px;overflow:hidden;border:1.5px solid var(--orange);background:var(--surface)}
 .coupon-pct{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 14px;background:var(--orange);color:#1b0d00;position:relative}
 .coupon-pct b{font:700 26px/1 var(--display)}
@@ -1352,6 +1356,7 @@ vinForm.addEventListener('submit', e => {
   if (/[IOQ]/.test(v)) { vinErr.textContent = 'Бројот на шасија не содржи I, O или Q. Проверете дали се 1 и 0.'; vinErr.hidden = false; return; }
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) { vinErr.textContent = 'Дозволени се само латински букви и бројки.'; vinErr.hidden = false; return; }
   copyCvCode(false);
+  try { gtag('event', 'carvertical_klik', {mesto: 'vin_forma'}); } catch (e2) {}
   const a = document.createElement('a'); a.href = CARVERTICAL_VIN_LINK + encodeURIComponent(v); a.target = '_blank'; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
 });
@@ -1440,10 +1445,12 @@ reqForm.addEventListener('submit', e => {
      ${bezCo2 ? '<p class="cwarn">Без CO₂ пресметано е со 400 g/km, како што прави царината. Ако во документите има CO₂, давачките ќе бидат помали.</p>' : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
+     <a href="${CARVERTICAL_LINK}" target="_blank" rel="noopener" class="calc-vin" id="calcVin"><b class="pct">−20%</b><span><b>Пред да купите, проверете ја шасијата.</b> Навиени километри, сообраќајки, кражба. Една проверка е поевтина од една грешка. <em>Провери →</em></span></a>
      <a href="#barane" class="btn btn-primary calc-cta" id="calcCta">Испрати ми точна понуда →</a>
      <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 15 €</a>, која се одбива ако продолжите со увозот.</p>
     </div>`;
     try { gtag('event', 'kalkulator', {cena: Math.round(cena)}); } catch (e2) {}
+    document.getElementById('calcVin').addEventListener('click', () => { try { gtag('event', 'carvertical_klik', {mesto: 'kalkulator'}); } catch (e4) {} });
     document.getElementById('calcCta').addEventListener('click', () => {
       const z = document.getElementById('zabeleska'), od = document.getElementById('cOd');
       document.getElementById('budzetRacno').value = Math.round(maxE).toLocaleString('de-DE') + ' €';
