@@ -152,6 +152,12 @@ section{padding-block:80px}
 @media (max-width:900px){.formwrap{grid-template-columns:1fr}}
 form.req{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:560px){form.req{grid-template-columns:1fr;padding:20px}}
+.more-det{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px}
+.more-det>summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}
+.more-det>summary::-webkit-details-marker{display:none}
+.more-det .md-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+@media (max-width:560px){.more-det .md-grid{grid-template-columns:1fr}}
+.calc-cta{display:block;text-align:center;text-decoration:none;padding:15px;border-radius:12px;font-weight:800;font-size:16px}
 .f{display:grid;gap:6px;min-width:0}
 .f.full{grid-column:1/-1}
 .f label{font-weight:700;font-size:14px}
@@ -424,7 +430,7 @@ details p a{color:var(--fg)}
    <div class="sec-head" style="margin:0">
     <div class="eyebrow">Барање</div>
     <h2>Кажете ни што барате</h2>
-    <p>Ви се јавуваме со вкупна цена до таблички. Барањето е бесплатно и без обврска.</p>
+    <p>Само име и телефон, за 30 секунди. Ви се јавуваме со вкупна цена до таблички. Бесплатно и без обврска.</p>
    </div>
    <div class="points">
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Бесплатно и без обврска.</b> Плаќате само ако ја прифатите понудата.</p></div>
@@ -441,6 +447,11 @@ details p a{color:var(--fg)}
     </div>
    </fieldset>
    <div class="f full" id="linkBox" hidden><label for="link">Линк до огласот</label><input id="link" inputmode="url" placeholder="https://www.mobile.de/... или tutti.ch/..."><span class="hint" style="margin:0">Ќе ви пратиме вкупна цена до таблички и што да проверите пред да платите.</span></div>
+   <div class="f"><label for="model">Марка и модел</label><input id="model" placeholder="пр. Golf 7, VW Crafter"></div>
+   <div class="f"><label for="budzet">Буџет до таблички <span style="font-weight:500;color:var(--muted,#6b7a8c)">(по избор)</span></label><select id="budzet"><option value="">Изберете износ</option></select><input id="budzetRacno" inputmode="numeric" placeholder="или внесете сами, пр. 7.300 €" style="margin-top:8px"></div>
+   <div class="f"><label for="ime">Име</label><input id="ime" autocomplete="given-name" placeholder="Вашето име"></div>
+   <div class="f"><label for="tel">Телефон или Viber</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="07x xxx xxx"></div>
+   <details class="more-det" id="moreDet"><summary>Повеќе детали (по избор)</summary><div class="md-grid">
    <fieldset class="f full" style="border:0;padding:0;margin:0">
     <legend style="font-weight:700;font-size:14px;margin-bottom:6px">Тип на возило</legend>
     <div class="types">
@@ -471,13 +482,10 @@ details p a{color:var(--fg)}
      <input type="radio" name="menuvac" id="menuvac-racen" value="Рачен"><label for="menuvac-racen"><svg class="ti" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 5 V27 M32 5 V27 M44 5 V27 M20 16 H44"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="32" cy="5" r="2" fill="currentColor"/><circle cx="44" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="27" r="2" fill="currentColor"/><circle cx="32" cy="27" r="2" fill="currentColor"/><circle cx="44" cy="27" r="2" fill="currentColor"/></svg><span>Рачен</span></label>
     </div>
    </fieldset>
-   <div class="f"><label for="model">Марка и модел</label><input id="model" placeholder="пр. Golf 7, VW Crafter"></div>
-   <div class="f"><label for="budzet">Буџет до таблички</label><select id="budzet"><option value="">Изберете износ</option></select><input id="budzetRacno" inputmode="numeric" placeholder="или внесете сами, пр. 7.300 €" style="margin-top:8px"></div>
    <div class="f"><label for="godina">Година од</label><input id="godina" inputmode="numeric" maxlength="4" placeholder="пр. 2018"></div>
    <div class="f"><label for="gorivo">Гориво</label><select id="gorivo"><option selected>Дизел</option><option>Бензин</option><option>Хибрид</option><option>Електрично</option><option>Сеедно</option></select></div>
-   <div class="f"><label for="ime">Име</label><input id="ime" autocomplete="given-name" placeholder="Вашето име"></div>
-   <div class="f"><label for="tel">Телефон или Viber</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="07x xxx xxx"></div>
    <div class="f full"><label for="zabeleska">Нешто друго? (по избор)</label><textarea id="zabeleska" rows="3" placeholder="Боја, опрема, километража..."></textarea></div>
+   </div></details>
    <label class="check f full" for="soglasnost"><input type="checkbox" id="soglasnost"><span>Се согласувам податоците да се користат само за ова барање, вклучително и кај нашиот партнер за увоз.</span></label>
    <p class="err f full" id="reqErr" hidden></p>
    <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
@@ -1349,6 +1357,8 @@ vinForm.addEventListener('submit', e => {
 });
 const reqForm = document.getElementById('reqForm'), reqErr = document.getElementById('reqErr'), reqDone = document.getElementById('reqDone');
 reqForm.addEventListener('input', () => { reqErr.hidden = true; });
+let reqStarted = false;
+reqForm.addEventListener('focusin', () => { if (reqStarted) return; reqStarted = true; try { gtag('event', 'barane_pocnato'); } catch (e) {} });
 const syncTip = () => { const t = reqForm.querySelector('input[name=tip]:checked').value; document.getElementById('karBox').hidden = t !== 'Кола'; document.getElementById('menBox').hidden = t === 'Машина'; };
 reqForm.querySelectorAll('input[name=tip]').forEach(r => r.addEventListener('change', syncTip));
 reqForm.querySelectorAll('input[name=vid]').forEach(r => r.addEventListener('change', () => { document.getElementById('linkBox').hidden = !document.getElementById('v-imam').checked; }));
@@ -1364,7 +1374,6 @@ reqForm.addEventListener('submit', e => {
   const racnoB = document.getElementById('budzetRacno').value.trim();
   let budzet = document.getElementById('budzet').value;
   if (racnoB) { const d = racnoB.replace(/\D/g,''); budzet = d ? Number(d).toLocaleString('de-DE') + ' €' : racnoB; }
-  if (!imam && !budzet) { reqErr.textContent = 'Изберете или внесете буџет.'; reqErr.hidden = false; return; }
   if (document.getElementById('hp').value) return;
   const v = id => document.getElementById(id).value.trim();
   const data = {
@@ -1431,9 +1440,17 @@ reqForm.addEventListener('submit', e => {
      ${bezCo2 ? '<p class="cwarn">Без CO₂ пресметано е со 400 g/km, како што прави царината. Ако во документите има CO₂, давачките ќе бидат помали.</p>' : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
+     <a href="#barane" class="btn btn-primary calc-cta" id="calcCta">Испрати ми точна понуда →</a>
      <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 15 €</a>, која се одбива ако продолжите со увозот.</p>
     </div>`;
     try { gtag('event', 'kalkulator', {cena: Math.round(cena)}); } catch (e2) {}
+    document.getElementById('calcCta').addEventListener('click', () => {
+      const z = document.getElementById('zabeleska'), od = document.getElementById('cOd');
+      document.getElementById('budzetRacno').value = Math.round(maxE).toLocaleString('de-DE') + ' €';
+      z.value = `Од калкулатор: возило ${eur(cena)}, од ${od.options[od.selectedIndex].text}, проценка до таблички ${eur(minE)} – ${eur(maxE)}.` + (z.value ? '\n' + z.value : '');
+      try { gtag('event', 'kalkulator_ponuda'); } catch (e3) {}
+      setTimeout(() => { const i = document.getElementById('ime'); if (i) i.focus({preventScroll:true}); }, 600);
+    });
   });
 })();
 </script>
