@@ -278,6 +278,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;
  .points{gap:12px;margin-top:18px}
  .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navy);padding:12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));border-top:1px solid rgba(255,255,255,.1)}
  .mbar .btn{flex:1;padding:15px 10px;font-size:15px}
+ .mbar .mbar-msg{flex:0 0 52px;display:grid;place-items:center;border-radius:12px;background:#0084ff;color:#fff}
 }
 .swipe{display:none;font-family:var(--mono);font-size:12px;color:var(--muted);margin:-14px 0 14px}
 
@@ -441,6 +442,7 @@ details p a{color:var(--fg)}
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Вкупна цена однапред.</b> Со превоз и давачки, пред да платите било што.</p></div>
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Еден повик, не десет.</b> Вашите податоци не ги даваме на никој друг.</p></div>
    </div>
+   <a href="https://m.me/100086952212096" target="_blank" rel="noopener" data-msg="barane" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding:15px;border-radius:12px;background:#0084ff;color:#fff;font-weight:800;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 3 1.4 5.6 3.7 7.3V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg>Побрзо: пишете ни на Messenger</a>
   </div>
   <form class="req" id="reqForm" novalidate>
    <fieldset class="f full" style="border:0;padding:0;margin:0">
@@ -736,7 +738,7 @@ details p a{color:var(--fg)}
  </div>
 </footer>
 
-<nav class="mbar" aria-label="Брзи акции"><a class="btn btn-primary" href="#barane">Побарај возило</a><a class="btn btn-ghost" href="#proverka">Провери шасија</a></nav>
+<nav class="mbar" aria-label="Брзи акции"><a class="btn btn-primary" href="#barane">Побарај возило</a><a class="btn btn-ghost" href="#proverka">Провери шасија</a><a class="mbar-msg" href="https://m.me/100086952212096" target="_blank" rel="noopener" aria-label="Пишете ни на Messenger" data-msg="mbar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 3 1.4 5.6 3.7 7.3V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg></a></nav>
 
 <script>
 (() => {
@@ -1363,6 +1365,7 @@ vinForm.addEventListener('submit', e => {
 });
 const reqForm = document.getElementById('reqForm'), reqErr = document.getElementById('reqErr'), reqDone = document.getElementById('reqDone');
 reqForm.addEventListener('input', () => { reqErr.hidden = true; });
+document.addEventListener('click', e => { const m = e.target.closest('[data-msg]'); if (m) { try { gtag('event', 'messenger_klik', {mesto: m.dataset.msg}); } catch (e2) {} } });
 let reqStarted = false;
 reqForm.addEventListener('focusin', () => { if (reqStarted) return; reqStarted = true; try { gtag('event', 'barane_pocnato'); } catch (e) {} });
 const syncTip = () => { const t = reqForm.querySelector('input[name=tip]:checked').value; document.getElementById('karBox').hidden = t !== 'Кола'; document.getElementById('menBox').hidden = t === 'Машина'; };
@@ -1453,6 +1456,7 @@ reqForm.addEventListener('submit', e => {
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
      <a href="${CARVERTICAL_LINK}" target="_blank" rel="noopener" class="calc-vin" id="calcVin"><b class="pct">−20%</b><span><b>Пред да купите, проверете ја шасијата.</b> Навиени километри, сообраќајки, кражба. Една проверка е поевтина од една грешка. <em>Провери →</em></span></a>
      <a href="#barane" class="btn btn-primary calc-cta" id="calcCta">Испрати ми точна понуда →</a>
+     <a href="https://m.me/100086952212096" target="_blank" rel="noopener" data-msg="kalkulator" class="calc-cta" style="background:#0084ff;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 3 1.4 5.6 3.7 7.3V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg>Прашајте на Messenger</a>
      <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 15 €</a>, која се одбива ако продолжите со увозот.</p>
     </div>`;
     try { gtag('event', 'kalkulator', {cena: Math.round(cena)}); } catch (e2) {}
