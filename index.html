@@ -605,11 +605,12 @@ details p a{color:var(--fg)}
      <label class="cf">Цена на возилото (€)<input id="cCena" inputmode="numeric" placeholder="пр. 5.000"></label>
      <label class="cf">Од каде<select id="cOd"><option value="ch">Швајцарија</option><option value="de">Германија</option><option value="eu">Друга земја од Европа</option></select></label>
      <label class="cf">Гориво<select id="cGor"><option value="d">Дизел</option><option value="b">Бензин / ТНГ</option><option value="ph">Plug-in хибрид</option><option value="e">Електрично</option></select></label>
-     <label class="cf">CO₂ (g/km)<input id="cCo2" inputmode="numeric" placeholder="пр. 130"></label>
-     <label class="cf">Мерење на CO₂<select id="cStd"><option value="n">NEDC (постари, до околу 2018)</option><option value="w">WLTP (понови)</option></select></label>
-     <label class="cf">Потекло<select id="cPot"><option value="5">Без доказ / не е од ЕУ (5%)</option><option value="0">Произведено во ЕУ, со доказ (0%)</option></select></label>
+     <label class="cf">Година<select id="cGod"><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012" selected>2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">постара од 2000</option></select></label>
+     <label class="cf">Мотор (литри)<select id="cCcm"><option value="">Не знам</option><option value="1000">1.0</option><option value="1200">1.2</option><option value="1400">1.4</option><option value="1500">1.5</option><option value="1600">1.6</option><option value="1800">1.8</option><option value="2000">2.0</option><option value="2200">2.2</option><option value="2500">2.5</option><option value="3000">3.0</option><option value="3500">3.5 и повеќе</option></select></label>
+     <label class="cf">CO₂ (g/km), ако го знаете<input id="cCo2" inputmode="numeric" placeholder="пр. 130"></label>
+     <label class="cf">Документ за потекло EUR.1<select id="cPot"><option value="5">Нема / не знам (царина 5%)</option><option value="0">Има, возилото е од ЕУ (царина 0%)</option></select></label>
     </div>
-    <p class="hint" style="margin:8px 0 0">CO₂ пишува во сообраќајната или во огласот. Ако не го знаете, оставете празно: царината тогаш смета 400 g/km.</p>
+    <p class="hint" style="margin:8px 0 0">Доволно е цена, гориво, година и мотор. CO₂ го пресметуваме сами. Ако го знаете од огласот или сообраќајната, внесете го за поточна бројка.</p>
     <p class="err" id="calcErr" hidden></p>
     <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px">Пресметај</button>
    </form>
@@ -1418,8 +1419,13 @@ reqForm.addEventListener('submit', e => {
     e.preventDefault(); err.hidden = true;
     const cena = num(document.getElementById('cCena').value);
     if (!cena || cena < 100) { err.textContent = 'Внесете ја цената на возилото во евра.'; err.hidden = false; out.innerHTML=''; return; }
-    const gor = document.getElementById('cGor').value, std = document.getElementById('cStd').value;
-    let co2 = num(document.getElementById('cCo2').value); const bezCo2 = !co2; if (bezCo2) co2 = 400;
+    const gor = document.getElementById('cGor').value, god = +document.getElementById('cGod').value, std = god >= 2019 ? 'w' : 'n';
+    let co2 = num(document.getElementById('cCo2').value); const bezCo2 = !co2;
+    const ccm = +document.getElementById('cCcm').value || 0;
+    const ccmZaProc = ccm || (gor === 'd' ? 2000 : 1600);
+    const godF = god <= 2005 ? 1.15 : god <= 2009 ? 1.07 : god <= 2014 ? 1 : god <= 2018 ? 0.93 : 1.05;
+    if (bezCo2) co2 = gor === 'e' ? 0 : Math.round((gor === 'd' ? 40 + ccmZaProc * 0.048 : 60 + ccmZaProc * 0.055) * godF);
+    if (bezCo2 && gor === 'ph') co2 = Math.round(co2 * 0.4);
     const odEU = document.getElementById('cOd').value === 'eu';
     const prevoz = 950, carStapka = +document.getElementById('cPot').value / 100;
     const osnovaE = cena + prevoz, B = osnovaE * KURS;
@@ -1442,7 +1448,7 @@ reqForm.addEventListener('submit', e => {
       <tr><td>Шпедитер, хомологација, регистрација</td><td>околу 200–400 €</td></tr>
      </tbody></table>
      <div class="ctot"><span>Вкупно до таблички, со возилото</span><b>${eur(minE)} – ${eur(maxE)}</b></div>
-     ${bezCo2 ? '<p class="cwarn">Без CO₂ пресметано е со 400 g/km, како што прави царината. Ако во документите има CO₂, давачките ќе бидат помали.</p>' : ''}
+     ${bezCo2 && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
      <a href="${CARVERTICAL_LINK}" target="_blank" rel="noopener" class="calc-vin" id="calcVin"><b class="pct">−20%</b><span><b>Пред да купите, проверете ја шасијата.</b> Навиени километри, сообраќајки, кражба. Една проверка е поевтина од една грешка. <em>Провери →</em></span></a>
