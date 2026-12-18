@@ -606,13 +606,15 @@ details p a{color:var(--fg)}
     <div class="cgrid">
      <label class="cf">Цена на возилото (€)<input id="cCena" inputmode="numeric" placeholder="пр. 5.000"></label>
      <label class="cf">Од каде<select id="cOd"><option value="ch">Швајцарија</option><option value="de">Германија</option><option value="eu">Друга земја од Европа</option></select></label>
+     <label class="cf">Марка<select id="cMar"><option value="">Друга / не знам</option></select></label>
+     <label class="cf">Модел и мотор<select id="cMod" disabled><option value="">Прво изберете марка</option></select></label>
      <label class="cf">Гориво<select id="cGor"><option value="d">Дизел</option><option value="b">Бензин / ТНГ</option><option value="ph">Plug-in хибрид</option><option value="e">Електрично</option></select></label>
      <label class="cf">Година<select id="cGod"><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012" selected>2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">постара од 2000</option></select></label>
      <label class="cf">Мотор (литри)<select id="cCcm"><option value="">Не знам</option><option value="1000">1.0</option><option value="1200">1.2</option><option value="1400">1.4</option><option value="1500">1.5</option><option value="1600">1.6</option><option value="1800">1.8</option><option value="2000">2.0</option><option value="2200">2.2</option><option value="2500">2.5</option><option value="3000">3.0</option><option value="3500">3.5 и повеќе</option></select></label>
      <label class="cf">CO₂ (g/km), ако го знаете<input id="cCo2" inputmode="numeric" placeholder="пр. 130"></label>
      <label class="cf">Документ за потекло EUR.1<select id="cPot"><option value="5">Нема / не знам (царина 5%)</option><option value="0">Има, возилото е од ЕУ (царина 0%)</option></select></label>
     </div>
-    <p class="hint" style="margin:8px 0 0">Доволно е цена, гориво, година и мотор. CO₂ го пресметуваме сами. Ако го знаете од огласот или сообраќајната, внесете го за поточна бројка.</p>
+    <p class="hint" style="margin:8px 0 0">Изберете марка и модел и CO₂ го пополнуваме сами од нашата база. Ако вашиот модел го нема, доволно е гориво, година и мотор. Ако CO₂ го знаете од огласот или сообраќајната, внесете го за најточна бројка.</p>
     <p class="err" id="calcErr" hidden></p>
     <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px">Пресметај</button>
    </form>
@@ -1415,6 +1417,124 @@ reqForm.addEventListener('submit', e => {
   // Уредба, Сл. весник 220/2023: [до NEDC, до WLTP, бензин, дизел]
   const T = [[0,0,0,0],[50,63,8,15],[75,94,15,30],[90,113,30,60],[100,123,45,90],[110,135,60,120],[130,153,75,150],[140,160,105,195],[150,172,180,270],[170,188,265,375],[190,210,390,510],[225,249,495,605],[255,282,590,750],[1e9,1e9,695,880]];
   const V = [[10000,0],[12000,1],[14000,2],[16000,4],[18000,6],[20000,8],[23000,10],[26000,12],[29000,14],[32000,16],[35000,17],[40000,18],[50000,19],[1e12,20]];
+  // База CO2 (g/km), проценети вредности по модел и мотор: [марка, модел, мотор, гориво, ccm, од, до, CO2]
+  const M = [
+['Volkswagen','Golf 4','1.4 16V','b',1400,1998,2004,170],['Volkswagen','Golf 4','1.6','b',1600,1998,2004,185],['Volkswagen','Golf 4','1.9 TDI','d',1900,1998,2004,143],['Volkswagen','Golf 4','1.9 SDI','d',1900,1998,2004,150],
+['Volkswagen','Golf 5','1.4 16V','b',1400,2004,2008,158],['Volkswagen','Golf 5','1.6 / 1.6 FSI','b',1600,2004,2008,166],['Volkswagen','Golf 5','1.4 TSI','b',1400,2007,2008,159],['Volkswagen','Golf 5','1.9 TDI','d',1900,2004,2008,138],['Volkswagen','Golf 5','2.0 TDI','d',2000,2004,2008,159],
+['Volkswagen','Golf 6','1.4 16V','b',1400,2009,2012,149],['Volkswagen','Golf 6','1.6','b',1600,2009,2012,162],['Volkswagen','Golf 6','1.2 TSI','b',1200,2010,2012,134],['Volkswagen','Golf 6','1.4 TSI','b',1400,2009,2012,138],['Volkswagen','Golf 6','1.6 TDI','d',1600,2009,2012,119],['Volkswagen','Golf 6','2.0 TDI','d',2000,2009,2012,129],
+['Volkswagen','Golf 7','1.0 TSI','b',1000,2015,2019,106],['Volkswagen','Golf 7','1.2 TSI','b',1200,2013,2017,113],['Volkswagen','Golf 7','1.4 TSI','b',1400,2013,2017,120],['Volkswagen','Golf 7','1.5 TSI','b',1500,2017,2019,116],['Volkswagen','Golf 7','1.6 TDI','d',1600,2013,2019,104],['Volkswagen','Golf 7','2.0 TDI','d',2000,2013,2019,108],
+['Volkswagen','Golf 8','1.0 TSI','b',1000,2020,2025,128],['Volkswagen','Golf 8','1.5 TSI','b',1500,2020,2025,135],['Volkswagen','Golf 8','2.0 TDI','d',2000,2020,2025,122],
+['Volkswagen','Polo 9N','1.2','b',1200,2002,2009,145],['Volkswagen','Polo 9N','1.4 16V','b',1400,2002,2009,164],['Volkswagen','Polo 9N','1.4 TDI','d',1400,2002,2009,125],['Volkswagen','Polo 9N','1.9 TDI / SDI','d',1900,2002,2009,135],
+['Volkswagen','Polo 6R','1.2','b',1200,2009,2017,128],['Volkswagen','Polo 6R','1.4','b',1400,2009,2014,139],['Volkswagen','Polo 6R','1.2 TSI','b',1200,2009,2017,115],['Volkswagen','Polo 6R','1.2 TDI','d',1200,2009,2014,99],['Volkswagen','Polo 6R','1.4 TDI','d',1400,2014,2017,95],['Volkswagen','Polo 6R','1.6 TDI','d',1600,2009,2017,104],
+['Volkswagen','Passat B5','1.9 TDI','d',1900,1997,2005,155],['Volkswagen','Passat B5','2.0 TDI','d',2000,2004,2005,160],['Volkswagen','Passat B5','1.8 T','b',1800,1997,2005,210],
+['Volkswagen','Passat B6','1.6 FSI','b',1600,2005,2010,182],['Volkswagen','Passat B6','1.4 TSI','b',1400,2009,2010,157],['Volkswagen','Passat B6','1.9 TDI','d',1900,2005,2010,150],['Volkswagen','Passat B6','2.0 TDI','d',2000,2005,2010,155],
+['Volkswagen','Passat B7','1.4 TSI','b',1400,2011,2014,139],['Volkswagen','Passat B7','1.8 TSI','b',1800,2011,2014,156],['Volkswagen','Passat B7','1.6 TDI','d',1600,2011,2014,114],['Volkswagen','Passat B7','2.0 TDI','d',2000,2011,2014,122],
+['Volkswagen','Passat B8','1.4 TSI','b',1400,2015,2019,125],['Volkswagen','Passat B8','1.6 TDI','d',1600,2015,2019,105],['Volkswagen','Passat B8','2.0 TDI','d',2000,2015,2019,110],
+['Volkswagen','Touran','1.6 FSI','b',1600,2003,2010,182],['Volkswagen','Touran','1.9 TDI','d',1900,2003,2010,155],['Volkswagen','Touran','2.0 TDI','d',2000,2003,2010,166],['Volkswagen','Touran','1.2 / 1.4 TSI','b',1400,2010,2015,152],['Volkswagen','Touran','1.6 TDI','d',1600,2010,2015,129],['Volkswagen','Touran','2.0 TDI','d',2000,2010,2015,139],
+['Volkswagen','Tiguan 1','1.4 TSI','b',1400,2008,2016,170],['Volkswagen','Tiguan 1','2.0 TDI','d',2000,2008,2016,155],['Volkswagen','Tiguan 2','2.0 TDI','d',2000,2016,2019,130],
+['Volkswagen','Caddy','1.9 TDI','d',1900,2004,2010,162],['Volkswagen','Caddy','1.6 TDI','d',1600,2011,2015,139],['Volkswagen','Caddy','2.0 TDI','d',2000,2011,2020,145],
+['Volkswagen','Transporter T5','1.9 TDI','d',1900,2003,2009,200],['Volkswagen','Transporter T5','2.5 TDI','d',2500,2003,2009,240],['Volkswagen','Transporter T5','2.0 TDI','d',2000,2010,2015,190],['Volkswagen','Transporter T6','2.0 TDI','d',2000,2015,2019,165],
+['Volkswagen','Crafter','2.5 TDI','d',2500,2006,2011,250],['Volkswagen','Crafter','2.0 TDI','d',2000,2011,2016,225],
+['Škoda','Octavia 1','1.4 16V','b',1400,1996,2010,165],['Škoda','Octavia 1','1.6','b',1600,1996,2010,179],['Škoda','Octavia 1','1.9 TDI','d',1900,1996,2010,146],
+['Škoda','Octavia 2','1.4','b',1400,2004,2012,163],['Škoda','Octavia 2','1.6 / 1.6 FSI','b',1600,2004,2012,175],['Škoda','Octavia 2','1.2 TSI','b',1200,2010,2012,135],['Škoda','Octavia 2','1.4 TSI','b',1400,2008,2012,149],['Škoda','Octavia 2','1.9 TDI','d',1900,2004,2010,146],['Škoda','Octavia 2','1.6 TDI','d',1600,2009,2012,119],['Škoda','Octavia 2','2.0 TDI','d',2000,2004,2012,154],
+['Škoda','Octavia 3','1.0 TSI','b',1000,2016,2019,106],['Škoda','Octavia 3','1.2 TSI','b',1200,2013,2016,110],['Škoda','Octavia 3','1.4 TSI','b',1400,2013,2017,119],['Škoda','Octavia 3','1.5 TSI','b',1500,2018,2019,120],['Škoda','Octavia 3','1.6 TDI','d',1600,2013,2019,102],['Škoda','Octavia 3','2.0 TDI','d',2000,2013,2019,108],
+['Škoda','Octavia 4','1.0 / 1.5 TSI','b',1500,2020,2025,127],['Škoda','Octavia 4','2.0 TDI','d',2000,2020,2025,116],
+['Škoda','Fabia 2','1.2','b',1200,2007,2014,140],['Škoda','Fabia 2','1.4 16V','b',1400,2007,2014,155],['Škoda','Fabia 2','1.2 TSI','b',1200,2010,2014,124],['Škoda','Fabia 2','1.4 TDI','d',1400,2007,2010,120],['Škoda','Fabia 2','1.6 TDI','d',1600,2010,2014,109],
+['Škoda','Fabia 3','1.0','b',1000,2015,2021,106],['Škoda','Fabia 3','1.2 TSI','b',1200,2015,2018,110],['Škoda','Fabia 3','1.4 TDI','d',1400,2015,2018,97],
+['Škoda','Superb 2','1.8 TSI','b',1800,2008,2015,175],['Škoda','Superb 2','1.6 TDI','d',1600,2010,2015,119],['Škoda','Superb 2','2.0 TDI','d',2000,2008,2015,147],
+['Škoda','Superb 3','1.4 TSI','b',1400,2015,2019,123],['Škoda','Superb 3','1.6 TDI','d',1600,2015,2019,109],['Škoda','Superb 3','2.0 TDI','d',2000,2015,2019,110],
+['Škoda','Rapid','1.2 TSI','b',1200,2012,2019,114],['Škoda','Rapid','1.6 TDI','d',1600,2012,2019,104],
+['Audi','A3 8P','1.6','b',1600,2003,2012,172],['Audi','A3 8P','1.4 TFSI','b',1400,2007,2012,145],['Audi','A3 8P','1.9 TDI','d',1900,2003,2009,143],['Audi','A3 8P','1.6 TDI','d',1600,2009,2012,114],['Audi','A3 8P','2.0 TDI','d',2000,2003,2012,145],
+['Audi','A3 8V','1.0 / 1.4 TFSI','b',1400,2013,2019,112],['Audi','A3 8V','1.6 TDI','d',1600,2013,2019,102],['Audi','A3 8V','2.0 TDI','d',2000,2013,2019,108],
+['Audi','A4 B6/B7','1.8 T / 2.0','b',2000,2001,2008,190],['Audi','A4 B6/B7','1.9 TDI','d',1900,2001,2008,150],['Audi','A4 B6/B7','2.0 TDI','d',2000,2004,2008,158],['Audi','A4 B6/B7','2.5 / 2.7 TDI','d',2500,2001,2008,195],['Audi','A4 B6/B7','3.0 TDI quattro','d',3000,2004,2008,220],
+['Audi','A4 B8','1.8 TFSI','b',1800,2008,2015,160],['Audi','A4 B8','2.0 TDI','d',2000,2008,2015,128],['Audi','A4 B8','2.7 / 3.0 TDI','d',3000,2008,2015,170],
+['Audi','A4 B9','1.4 TFSI','b',1400,2016,2019,125],['Audi','A4 B9','2.0 TDI','d',2000,2016,2019,110],
+['Audi','A6 C6','2.0 TDI','d',2000,2004,2011,159],['Audi','A6 C6','2.7 TDI','d',2700,2004,2011,199],['Audi','A6 C6','3.0 TDI quattro','d',3000,2004,2011,224],
+['Audi','A6 C7','2.0 TDI','d',2000,2011,2018,124],['Audi','A6 C7','3.0 TDI','d',3000,2011,2018,145],
+['Audi','Q5','2.0 TDI','d',2000,2008,2016,155],['Audi','Q5','3.0 TDI','d',3000,2008,2016,180],['Audi','Q7','3.0 TDI','d',3000,2006,2015,240],
+['BMW','Серија 1 (E87)','118d / 120d','d',2000,2004,2011,130],['BMW','Серија 1 (F20)','116d / 118d','d',2000,2012,2019,110],['BMW','Серија 1 (F20)','116i / 118i','b',1600,2012,2019,130],
+['BMW','Серија 3 (E46)','318i / 320i','b',2000,1998,2005,190],['BMW','Серија 3 (E46)','320d','d',2000,1998,2005,152],
+['BMW','Серија 3 (E90)','316i / 318i','b',2000,2005,2012,160],['BMW','Серија 3 (E90)','318d / 320d','d',2000,2005,2007,153],['BMW','Серија 3 (E90)','318d / 320d','d',2000,2008,2012,127],['BMW','Серија 3 (E90)','330d','d',3000,2005,2012,170],
+['BMW','Серија 3 (F30)','316d / 318d / 320d','d',2000,2012,2019,115],['BMW','Серија 3 (F30)','320i','b',2000,2012,2019,135],['BMW','Серија 3 (G20)','318d / 320d','d',2000,2019,2025,128],
+['BMW','Серија 5 (E60)','520d','d',2000,2003,2010,155],['BMW','Серија 5 (E60)','525d / 530d','d',3000,2003,2010,185],['BMW','Серија 5 (F10)','520d','d',2000,2010,2017,125],['BMW','Серија 5 (F10)','530d','d',3000,2010,2017,150],['BMW','Серија 5 (G30)','520d','d',2000,2017,2019,116],
+['BMW','X1 (E84)','18d / 20d','d',2000,2009,2015,136],['BMW','X3 (E83)','2.0d','d',2000,2004,2010,172],['BMW','X3 (F25)','20d','d',2000,2010,2017,140],['BMW','X5 (E70)','3.0d','d',3000,2007,2013,210],['BMW','X5 (F15)','30d','d',3000,2014,2018,162],
+['Mercedes-Benz','A-класа (W169)','A150 / A170','b',1700,2004,2012,165],['Mercedes-Benz','A-класа (W169)','A160 / A180 CDI','d',2000,2004,2012,145],['Mercedes-Benz','A-класа (W176)','A180','b',1600,2012,2018,129],['Mercedes-Benz','A-класа (W176)','A180d / A200d','d',1500,2012,2018,102],
+['Mercedes-Benz','B-класа (W245)','B180 CDI','d',2000,2005,2011,155],['Mercedes-Benz','B-класа (W246)','B180 / B200 CDI','d',1800,2011,2018,109],
+['Mercedes-Benz','C-класа (W203)','C200 / C220 CDI','d',2200,2001,2007,170],['Mercedes-Benz','C-класа (W204)','C200 / C220 CDI','d',2200,2007,2010,145],['Mercedes-Benz','C-класа (W204)','C200 / C220 CDI','d',2200,2011,2014,125],['Mercedes-Benz','C-класа (W204)','C180 / C200','b',1800,2007,2014,165],['Mercedes-Benz','C-класа (W205)','C200d / C220d','d',2100,2014,2018,110],
+['Mercedes-Benz','E-класа (W211)','E200 / E220 CDI','d',2200,2002,2009,175],['Mercedes-Benz','E-класа (W211)','E280 / E320 CDI','d',3000,2002,2009,210],['Mercedes-Benz','E-класа (W212)','E200 / E220 / E250 CDI','d',2200,2009,2016,135],['Mercedes-Benz','E-класа (W212)','E350 CDI','d',3000,2009,2016,165],['Mercedes-Benz','E-класа (W213)','E220d','d',2000,2016,2019,112],
+['Mercedes-Benz','ML (W164)','ML280 / ML320 CDI','d',3000,2005,2011,260],['Mercedes-Benz','ML (W166)','ML250 BlueTEC','d',2100,2011,2015,159],
+['Mercedes-Benz','Vito / Viano','2.2 CDI','d',2200,2003,2014,215],['Mercedes-Benz','Sprinter','2.1 / 2.2 CDI','d',2200,2006,2018,230],
+['Opel','Astra H','1.4 16V','b',1400,2004,2010,157],['Opel','Astra H','1.6 16V','b',1600,2004,2010,167],['Opel','Astra H','1.7 CDTI','d',1700,2004,2010,137],['Opel','Astra H','1.9 CDTI','d',1900,2004,2010,157],
+['Opel','Astra J','1.4 / 1.6','b',1600,2010,2015,155],['Opel','Astra J','1.4 Turbo','b',1400,2010,2015,144],['Opel','Astra J','1.7 CDTI','d',1700,2010,2015,124],['Opel','Astra J','2.0 CDTI','d',2000,2010,2015,129],
+['Opel','Astra K','1.0 / 1.4 Turbo','b',1400,2015,2019,115],['Opel','Astra K','1.6 CDTI','d',1600,2015,2019,102],
+['Opel','Corsa D','1.2','b',1200,2006,2014,138],['Opel','Corsa D','1.4','b',1400,2006,2014,145],['Opel','Corsa D','1.3 CDTI','d',1300,2006,2014,115],['Opel','Corsa E','1.2 / 1.4','b',1400,2014,2019,127],['Opel','Corsa E','1.3 CDTI','d',1300,2014,2019,95],
+['Opel','Insignia A','1.6 / 1.8','b',1800,2008,2017,177],['Opel','Insignia A','2.0 CDTI','d',2000,2008,2012,145],['Opel','Insignia A','2.0 CDTI','d',2000,2013,2017,122],
+['Opel','Zafira B','1.6','b',1600,2005,2014,175],['Opel','Zafira B','1.7 CDTI','d',1700,2008,2014,145],['Opel','Zafira B','1.9 CDTI','d',1900,2005,2010,172],['Opel','Zafira C','2.0 CDTI','d',2000,2011,2019,139],
+['Ford','Fiesta 6','1.25 / 1.4','b',1400,2002,2008,150],['Ford','Fiesta 6','1.4 TDCi','d',1400,2002,2008,116],['Ford','Fiesta 7','1.25','b',1250,2008,2017,133],['Ford','Fiesta 7','1.0 EcoBoost','b',1000,2013,2017,99],['Ford','Fiesta 7','1.4 / 1.6 TDCi','d',1600,2008,2017,105],
+['Ford','Focus 2','1.4 / 1.6','b',1600,2004,2011,159],['Ford','Focus 2','1.6 TDCi','d',1600,2004,2011,125],['Ford','Focus 2','1.8 TDCi','d',1800,2004,2011,141],['Ford','Focus 2','2.0 TDCi','d',2000,2004,2011,154],
+['Ford','Focus 3','1.0 EcoBoost','b',1000,2012,2018,109],['Ford','Focus 3','1.6','b',1600,2011,2018,136],['Ford','Focus 3','1.5 / 1.6 TDCi','d',1600,2011,2018,107],['Ford','Focus 3','2.0 TDCi','d',2000,2011,2018,119],
+['Ford','Mondeo 3','2.0 TDCi','d',2000,2000,2007,168],['Ford','Mondeo 4','1.6 TDCi','d',1600,2011,2014,114],['Ford','Mondeo 4','1.8 TDCi','d',1800,2007,2010,159],['Ford','Mondeo 4','2.0 TDCi','d',2000,2007,2014,145],
+['Ford','C-Max','1.6 TDCi','d',1600,2003,2010,129],['Ford','C-Max','1.8 / 2.0 TDCi','d',2000,2003,2010,147],['Ford','C-Max','1.6 TDCi','d',1600,2010,2019,114],['Ford','C-Max','1.0 EcoBoost','b',1000,2012,2019,117],
+['Ford','Kuga','2.0 TDCi','d',2000,2008,2012,170],['Ford','Kuga','2.0 TDCi','d',2000,2013,2019,130],['Ford','Kuga','1.5 EcoBoost','b',1500,2013,2019,140],
+['Ford','Transit','2.2 TDCi','d',2200,2006,2014,215],
+['Renault','Clio 2','1.2','b',1200,1998,2012,152],['Renault','Clio 2','1.5 dCi','d',1500,2001,2012,118],['Renault','Clio 3','1.2 16V','b',1200,2005,2012,143],['Renault','Clio 3','1.4 16V','b',1400,2005,2012,165],['Renault','Clio 3','1.5 dCi','d',1500,2005,2012,117],
+['Renault','Clio 4','0.9 TCe','b',900,2012,2019,104],['Renault','Clio 4','1.2 16V','b',1200,2012,2019,127],['Renault','Clio 4','1.5 dCi','d',1500,2012,2019,93],
+['Renault','Megane 2','1.4 / 1.6 16V','b',1600,2002,2008,170],['Renault','Megane 2','1.5 dCi','d',1500,2002,2008,125],['Renault','Megane 2','1.9 dCi','d',1900,2002,2008,152],
+['Renault','Megane 3','1.6 16V','b',1600,2008,2016,165],['Renault','Megane 3','1.2 TCe','b',1200,2012,2016,119],['Renault','Megane 3','1.5 dCi','d',1500,2008,2016,110],['Renault','Megane 3','1.9 dCi','d',1900,2008,2012,130],
+['Renault','Scenic 2','1.6 16V','b',1600,2003,2009,185],['Renault','Scenic 2','1.5 dCi','d',1500,2003,2009,135],['Renault','Scenic 2','1.9 dCi','d',1900,2003,2009,160],['Renault','Scenic 3','1.5 dCi','d',1500,2009,2016,120],['Renault','Scenic 3','1.9 dCi','d',1900,2009,2016,145],
+['Renault','Laguna','1.9 / 2.0 dCi','d',2000,2001,2015,155],['Renault','Kangoo','1.5 dCi','d',1500,2008,2020,140],['Renault','Master','2.3 dCi','d',2300,2010,2019,215],
+['Peugeot','206','1.4','b',1400,1998,2010,160],['Peugeot','206','1.4 HDi','d',1400,2001,2010,118],['Peugeot','207','1.4 / 1.4 VTi','b',1400,2006,2012,145],['Peugeot','207','1.4 / 1.6 HDi','d',1600,2006,2012,120],
+['Peugeot','208','1.0 / 1.2 PureTech','b',1200,2012,2019,108],['Peugeot','208','1.4 / 1.6 HDi','d',1600,2012,2019,95],
+['Peugeot','307','1.4 / 1.6 16V','b',1600,2001,2008,170],['Peugeot','307','1.6 HDi','d',1600,2001,2008,130],['Peugeot','307','2.0 HDi','d',2000,2001,2008,148],
+['Peugeot','308','1.6 VTi','b',1600,2007,2013,159],['Peugeot','308','1.6 HDi','d',1600,2007,2013,125],['Peugeot','308','1.2 PureTech','b',1200,2013,2019,107],['Peugeot','308','1.5 / 1.6 BlueHDi','d',1600,2013,2019,95],
+['Peugeot','3008','1.6 HDi','d',1600,2009,2016,140],['Peugeot','3008','2.0 HDi','d',2000,2009,2016,149],['Peugeot','3008','1.6 BlueHDi','d',1600,2016,2019,108],['Peugeot','508','1.6 HDi','d',1600,2011,2018,122],['Peugeot','508','2.0 HDi','d',2000,2011,2018,133],
+['Citroën','C3','1.4','b',1400,2002,2009,152],['Citroën','C3','1.4 HDi','d',1400,2002,2009,112],['Citroën','C3','1.4 VTi','b',1400,2009,2016,137],['Citroën','C3','1.4 / 1.6 HDi','d',1600,2009,2016,102],
+['Citroën','C4','1.6 16V','b',1600,2004,2010,171],['Citroën','C4','1.6 HDi','d',1600,2004,2010,125],['Citroën','C4','2.0 HDi','d',2000,2004,2010,148],['Citroën','C4','1.6 HDi / e-HDi','d',1600,2010,2018,112],
+['Citroën','C5','2.0 HDi','d',2000,2004,2017,158],['Citroën','Berlingo','1.6 HDi','d',1600,2008,2018,145],
+['Toyota','Yaris','1.0 / 1.3','b',1300,2005,2011,125],['Toyota','Yaris','1.4 D-4D','d',1400,2005,2011,120],['Toyota','Yaris','1.0 / 1.33','b',1300,2011,2020,115],['Toyota','Yaris','1.5 Hybrid','b',1500,2012,2020,80],['Toyota','Yaris','1.4 D-4D','d',1400,2011,2017,99],
+['Toyota','Corolla','1.4 / 1.6 VVT-i','b',1600,2002,2007,166],['Toyota','Corolla','1.4 D-4D','d',1400,2002,2007,132],['Toyota','Corolla','2.0 D-4D','d',2000,2002,2007,150],['Toyota','Corolla','1.8 Hybrid','b',1800,2019,2025,105],
+['Toyota','Auris','1.6','b',1600,2007,2012,162],['Toyota','Auris','1.4 D-4D','d',1400,2007,2012,125],['Toyota','Auris','2.0 D-4D','d',2000,2007,2012,147],['Toyota','Auris','1.8 Hybrid','b',1800,2010,2018,87],['Toyota','Auris','1.33 / 1.6','b',1600,2013,2018,132],['Toyota','Auris','1.4 D-4D','d',1400,2013,2018,104],
+['Toyota','RAV4','2.2 D-4D','d',2200,2006,2012,180],['Toyota','RAV4','2.0 D-4D','d',2000,2013,2018,130],['Toyota','RAV4','2.5 Hybrid','b',2500,2016,2018,117],
+['Hyundai','i20','1.2','b',1200,2008,2014,125],['Hyundai','i20','1.4 CRDi','d',1400,2008,2014,114],['Hyundai','i30','1.4','b',1400,2007,2017,145],['Hyundai','i30','1.6 CRDi','d',1600,2007,2012,127],['Hyundai','i30','1.6 CRDi','d',1600,2012,2017,108],
+['Hyundai','Tucson','2.0 CRDi','d',2000,2004,2010,190],['Hyundai','ix35','1.7 CRDi','d',1700,2010,2015,137],['Hyundai','ix35','2.0 CRDi 4WD','d',2000,2010,2015,165],['Hyundai','Tucson','1.7 CRDi','d',1700,2015,2020,119],['Hyundai','Tucson','2.0 CRDi','d',2000,2015,2020,147],
+['Kia','Ceed','1.4','b',1400,2007,2018,145],['Kia','Ceed','1.6 CRDi','d',1600,2007,2012,122],['Kia','Ceed','1.6 CRDi','d',1600,2012,2018,109],['Kia','Rio','1.25','b',1250,2011,2017,114],['Kia','Rio','1.1 / 1.4 CRDi','d',1400,2011,2017,90],
+['Kia','Sportage','1.7 CRDi','d',1700,2010,2015,139],['Kia','Sportage','2.0 CRDi 4WD','d',2000,2010,2015,165],['Kia','Sportage','1.7 CRDi','d',1700,2016,2021,119],['Kia','Sportage','2.0 CRDi','d',2000,2016,2021,147],
+['Fiat','Punto','1.2 / 1.4','b',1400,2005,2012,148],['Fiat','Punto','1.3 Multijet','d',1300,2005,2018,119],['Fiat','Panda','1.1 / 1.2','b',1200,2003,2012,133],['Fiat','Panda','1.3 Multijet','d',1300,2003,2012,114],['Fiat','500','1.2','b',1200,2007,2019,115],['Fiat','500','1.3 Multijet','d',1300,2007,2015,104],
+['Fiat','Doblo','1.3 / 1.6 Multijet','d',1600,2010,2020,140],['Fiat','Ducato','2.0 / 2.3 Multijet','d',2300,2006,2019,215],
+['Seat','Ibiza 6L','1.4 16V','b',1400,2002,2008,162],['Seat','Ibiza 6L','1.4 TDI','d',1400,2002,2008,125],['Seat','Ibiza 6L','1.9 TDI / SDI','d',1900,2002,2008,138],
+['Seat','Ibiza 6J','1.2 / 1.4','b',1400,2008,2017,139],['Seat','Ibiza 6J','1.2 TSI','b',1200,2010,2017,119],['Seat','Ibiza 6J','1.2 / 1.6 TDI','d',1600,2008,2017,105],
+['Seat','Leon 1P','1.4 TSI','b',1400,2007,2012,149],['Seat','Leon 1P','1.9 TDI','d',1900,2005,2009,143],['Seat','Leon 1P','1.6 TDI','d',1600,2009,2012,114],['Seat','Leon 1P','2.0 TDI','d',2000,2005,2012,155],
+['Seat','Leon 5F','1.2 / 1.4 TSI','b',1400,2013,2019,116],['Seat','Leon 5F','1.6 TDI','d',1600,2013,2019,102],['Seat','Leon 5F','2.0 TDI','d',2000,2013,2019,106],['Seat','Altea','1.9 TDI','d',1900,2004,2010,149],['Seat','Altea','2.0 TDI','d',2000,2004,2015,155],
+['Dacia','Logan','1.4 / 1.6','b',1600,2004,2012,175],['Dacia','Logan','1.5 dCi','d',1500,2004,2012,125],['Dacia','Sandero','1.2 / 1.4','b',1400,2008,2012,150],['Dacia','Sandero','1.5 dCi','d',1500,2008,2012,120],
+['Dacia','Sandero / Logan 2','0.9 TCe','b',900,2012,2020,116],['Dacia','Sandero / Logan 2','1.2 16V','b',1200,2012,2020,135],['Dacia','Sandero / Logan 2','1.5 dCi','d',1500,2012,2020,95],
+['Dacia','Duster','1.6 16V','b',1600,2010,2017,165],['Dacia','Duster','1.5 dCi 4x2','d',1500,2010,2017,137],['Dacia','Duster','1.5 dCi 4x4','d',1500,2010,2017,149],
+['Mazda','3','1.6','b',1600,2003,2013,160],['Mazda','3','1.6 CD','d',1600,2003,2013,122],['Mazda','6','2.0 CD','d',2000,2002,2012,165],['Mazda','6','2.2 Skyactiv-D','d',2200,2013,2018,114],['Mazda','6','2.0 Skyactiv-G','b',2000,2013,2018,132],
+['Volvo','S40 / V50','1.6D / 2.0D','d',2000,2004,2012,140],['Volvo','V40','D2 / D3','d',2000,2012,2019,100],['Volvo','S60 / V60','D2 / D3 / D4','d',2000,2010,2018,117],['Volvo','V70','2.4D / D5','d',2400,2007,2016,170],['Volvo','XC60','D3 / D4 / D5 AWD','d',2400,2008,2017,179],
+['Nissan','Qashqai','1.6','b',1600,2007,2013,165],['Nissan','Qashqai','1.5 dCi','d',1500,2007,2013,135],['Nissan','Qashqai','2.0 dCi 4WD','d',2000,2007,2013,170],['Nissan','Qashqai','1.2 DIG-T','b',1200,2014,2020,129],['Nissan','Qashqai','1.5 dCi','d',1500,2014,2020,99],['Nissan','Qashqai','1.6 dCi','d',1600,2014,2020,119],
+['Honda','Civic','1.4 / 1.8','b',1800,2006,2011,152],['Honda','Civic','2.2 i-CTDi','d',2200,2006,2011,143],['Honda','Civic','1.6 / 2.2 i-DTEC','d',2200,2012,2016,110]
+  ];
+  const mar = document.getElementById('cMar'), mod = document.getElementById('cMod');
+  const lbl = r => `${r[1]} · ${r[2]} (${r[5]}–${r[6] >= 2025 ? 'денес' : r[6]})`;
+  [...new Set(M.map(r => r[0]))].sort().forEach(m => mar.add(new Option(m, m)));
+  mar.addEventListener('change', () => {
+    mod.innerHTML = ''; mod.disabled = !mar.value;
+    mod.add(new Option(mar.value ? 'Изберете модел и мотор' : 'Прво изберете марка', ''));
+    M.forEach((r, i) => { if (r[0] === mar.value) mod.add(new Option(lbl(r), i)); });
+    document.getElementById('cCo2').placeholder = 'пр. 130';
+  });
+  mod.addEventListener('change', () => {
+    const r = M[mod.value], co2In = document.getElementById('cCo2');
+    if (!r) { co2In.placeholder = 'пр. 130'; return; }
+    document.getElementById('cGor').value = r[3];
+    const cc = document.getElementById('cCcm'), opts = [...cc.options].map(o => +o.value).filter(Boolean);
+    cc.value = String(opts.reduce((a, b) => Math.abs(b - r[4]) < Math.abs(a - r[4]) ? b : a));
+    const g = document.getElementById('cGod'), gv = +g.value, nova = Math.min(Math.max(gv, Math.max(r[5], 1999)), Math.min(r[6], 2025));
+    if (nova !== gv) g.value = String(nova);
+    co2In.placeholder = `автоматски: околу ${r[7]} g/km`;
+  });
+  ['cGor','cCcm'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+    const r = M[mod.value]; if (r && document.getElementById('cGor').value !== r[3]) { mod.value = ''; document.getElementById('cCo2').placeholder = 'пр. 130'; }
+  }));
   const num = v => parseFloat(String(v).replace(/[^\d,\.]/g,'').replace(/\./g,'').replace(',', '.'));
   const den = n => Math.round(n).toLocaleString('de-DE') + ' ден';
   const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
@@ -1427,8 +1547,10 @@ reqForm.addEventListener('submit', e => {
     const ccm = +document.getElementById('cCcm').value || 0;
     const ccmZaProc = ccm || (gor === 'd' ? 2000 : 1600);
     const godF = god <= 2005 ? 1.15 : god <= 2009 ? 1.07 : god <= 2014 ? 1 : god <= 2018 ? 0.93 : 1.05;
-    if (bezCo2) co2 = gor === 'e' ? 0 : Math.round((gor === 'd' ? 40 + ccmZaProc * 0.048 : 60 + ccmZaProc * 0.055) * godF);
-    if (bezCo2 && gor === 'ph') co2 = Math.round(co2 * 0.4);
+    const izb = M[mod.value]; const odBaza = bezCo2 && izb && izb[3] === gor;
+    if (odBaza) co2 = izb[7];
+    else if (bezCo2) co2 = gor === 'e' ? 0 : Math.round((gor === 'd' ? 40 + ccmZaProc * 0.048 : 60 + ccmZaProc * 0.055) * godF);
+    if (bezCo2 && !odBaza && gor === 'ph') co2 = Math.round(co2 * 0.4);
     const odEU = document.getElementById('cOd').value === 'eu';
     const prevoz = 950, carStapka = +document.getElementById('cPot').value / 100;
     const osnovaE = cena + prevoz, B = osnovaE * KURS;
@@ -1451,7 +1573,8 @@ reqForm.addEventListener('submit', e => {
       <tr><td>Шпедитер, хомологација, регистрација</td><td>околу 200–400 €</td></tr>
      </tbody></table>
      <div class="ctot"><span>Вкупно до таблички, со возилото</span><b>${eur(minE)} – ${eur(maxE)}</b></div>
-     ${bezCo2 && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
+     ${odBaza ? `<p class="cwarn"><b>CO₂ автоматски од нашата база: околу ${co2} g/km</b> (${izb[0]} ${izb[1]} ${izb[2]}). Ова е просечна вредност за тој мотор, кај поединечни возила може да отстапува неколку грама. Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
+     ${bezCo2 && !odBaza && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
      <a href="${CARVERTICAL_LINK}" target="_blank" rel="noopener" class="calc-vin" id="calcVin"><b class="pct">−20%</b><span><b>Пред да купите, проверете ја шасијата.</b> Навиени километри, сообраќајки, кражба. Една проверка е поевтина од една грешка. <em>Провери →</em></span></a>
