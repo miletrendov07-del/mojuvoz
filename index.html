@@ -518,11 +518,11 @@ details p a{color:var(--fg)}
      <tr><td>10.000–15.000 €</td><td>800 €</td></tr>
      <tr><td>15.000–20.000 €</td><td>1.000 €</td></tr>
      <tr><td>над 20.000 €</td><td>по договор</td></tr>
-     <tr><td>Прецизна пресметка по шасија</td><td>15 €</td></tr>
+     <tr><td>Прецизна пресметка по шасија</td><td>10 €</td></tr>
     </tbody>
    </table>
    </div>
-   <p class="hint" style="margin-top:10px">Ако продолжите со увозот, 15 € за прецизната пресметка се одбиваат од надоместокот. Превозот, давачките и регистрацијата не се дел од надоместокот, туку се плаќаат по реална цена.</p>
+   <p class="hint" style="margin-top:10px">Ако продолжите со увозот, 10 € за прецизната пресметка се одбиваат од надоместокот. Превозот, давачките и регистрацијата не се дел од надоместокот, туку се плаќаат по реална цена.</p>
   </div>
   <div class="note">
    <b>Како се плаќа</b>
@@ -726,7 +726,7 @@ details p a{color:var(--fg)}
   <details><summary>Како се плаќа?</summary><p>Половина од надоместокот однапред, а половина кога возилото ќе пристигне. Парите за возилото се плаќаат посебно. Пред тоа добивате писмена пресметка со сите трошоци.</p></details>
   <details><summary>Дали го прегледувате возилото пред купување?</summary><p>Не лично. Ја проверуваме историјата по шасија преку carVertical, бараме видео од продавачот и даваме предност на возила „ab MFK“ и возила од дилер.</p></details>
   <details><summary>Што значи „ab MFK“?</summary><p>Возило од Швајцарија што се продава со свеж технички преглед (MFK). Тоа значи дека неодамна поминало строга проверка на кочници, трап, ’рѓа и издувни гасови.</p></details>
-  <details><summary>Што е прецизна пресметка по шасија?</summary><p>Точна пресметка на давачките за конкретно возило, според бројот на шасијата. Чини 15 € и се одбива од надоместокот ако продолжите со увозот.</p></details>
+  <details><summary>Што е прецизна пресметка по шасија?</summary><p>Точна пресметка на давачките за конкретно возило, според бројот на шасијата. Чини 10 € и се одбива од надоместокот ако продолжите со увозот.</p></details>
   <details><summary>Што е хомологација и зошто е важна?</summary><p>Проверка дали возилото ги исполнува условите за регистрација кај нас. Царинската управа советува да се провери пред купување.</p></details>
   <details><summary>Може ли возило од Швајцарија?</summary><p>Може. Швајцарија не е во ЕУ, па возилото се одјавува и поминува извозна царинска постапка таму. Царината кај нас зависи од потеклото и доказот за потекло. Повеќе во <a href="/uvoz-od-svajcarija/">водичот за увоз од Швајцарија</a>.</p></details>
   <details><summary>Може ли возило од друга земја, на пример Словенија или Шведска?</summary><p>Може. Германија и Швајцарија ни се најчести, но носиме и од други земји во Европа. Пратете ни линк од огласот преку формуларот. Цената за превоз ја договараме посебно, зависно од земјата.</p></details>
@@ -1515,16 +1515,40 @@ reqForm.addEventListener('submit', e => {
   ];
   const mar = document.getElementById('cMar'), mod = document.getElementById('cMod');
   const lbl = r => `${r[1]} · ${r[2]} (${r[5]}–${r[6] >= 2025 ? 'денес' : r[6]})`;
-  [...new Set(M.map(r => r[0]))].sort().forEach(m => mar.add(new Option(m, m)));
+  // База на марки и модели како на mobile.de, со CO2 од европската база EEA (просек по модел, гориво и година)
+  let B = {};
+  const fillMar = () => { const cur = mar.value; mar.length = 1; [...new Set([...M.map(r => r[0]), ...Object.keys(B)])].sort((a, b) => a.localeCompare(b)).forEach(m => mar.add(new Option(m, m))); mar.value = cur; };
+  fillMar();
+  fetch('/assets/co2.json').then(r => r.json()).then(j => { B = j; fillMar(); }).catch(() => {});
+  const godF = g => g <= 2005 ? 1.15 : g <= 2009 ? 1.07 : g <= 2014 ? 1 : g <= 2018 ? 0.93 : 1.05;
+  // CO2 за марка, модел, гориво и година од базата; null ако нема
+  const co2Baza = (mk, md, gor, god) => {
+    const f = ((B[mk] || {})[md] || {})[gor]; if (!f) return null;
+    if (god >= 2020 && f.w) return f.w;
+    const ys = Object.keys(f).filter(k => k !== 'w').map(Number); if (!ys.length) return f.w || null;
+    const y = ys.reduce((a, b) => Math.abs(b - god) < Math.abs(a - god) ? b : a);
+    return god < Math.min(...ys) ? Math.round(f[y] * godF(god) / godF(y)) : f[y];
+  };
+  const mdIme = () => mod.value.startsWith('m:') ? mod.value.slice(2) : '';
+  const azurirajCo2 = () => {
+    const co2In = document.getElementById('cCo2'), r = M[mod.value];
+    if (r) { co2In.placeholder = `автоматски: околу ${r[7]} g/km`; return; }
+    const v = mdIme() && co2Baza(mar.value, mdIme(), document.getElementById('cGor').value, +document.getElementById('cGod').value);
+    co2In.placeholder = v ? `автоматски: околу ${v} g/km` : 'пр. 130';
+  };
   mar.addEventListener('change', () => {
     mod.innerHTML = ''; mod.disabled = !mar.value;
-    mod.add(new Option(mar.value ? 'Изберете модел и мотор' : 'Прво изберете марка', ''));
-    M.forEach((r, i) => { if (r[0] === mar.value) mod.add(new Option(lbl(r), i)); });
+    mod.add(new Option(mar.value ? 'Изберете модел' : 'Прво изберете марка', ''));
+    const tocni = M.map((r, i) => [r, i]).filter(([r]) => r[0] === mar.value);
+    if (tocni.length) { const g = document.createElement('optgroup'); g.label = 'Со мотор (најточно)'; tocni.forEach(([r, i]) => g.append(new Option(lbl(r), i))); mod.append(g); }
+    const modeli = Object.keys(B[mar.value] || {});
+    if (modeli.length) { const g = document.createElement('optgroup'); g.label = 'Сите модели'; modeli.forEach(m => g.append(new Option(m, 'm:' + m))); mod.append(g); }
     document.getElementById('cCo2').placeholder = 'пр. 130';
   });
+  ['cGod'].forEach(id => document.getElementById(id).addEventListener('change', azurirajCo2));
   mod.addEventListener('change', () => {
     const r = M[mod.value], co2In = document.getElementById('cCo2');
-    if (!r) { co2In.placeholder = 'пр. 130'; return; }
+    if (!r) { azurirajCo2(); return; }
     document.getElementById('cGor').value = r[3];
     const cc = document.getElementById('cCcm'), opts = [...cc.options].map(o => +o.value).filter(Boolean);
     cc.value = String(opts.reduce((a, b) => Math.abs(b - r[4]) < Math.abs(a - r[4]) ? b : a));
@@ -1534,6 +1558,7 @@ reqForm.addEventListener('submit', e => {
   });
   ['cGor','cCcm'].forEach(id => document.getElementById(id).addEventListener('change', () => {
     const r = M[mod.value]; if (r && document.getElementById('cGor').value !== r[3]) { mod.value = ''; document.getElementById('cCo2').placeholder = 'пр. 130'; }
+    azurirajCo2();
   }));
   const num = v => parseFloat(String(v).replace(/[^\d,\.]/g,'').replace(/\./g,'').replace(',', '.'));
   const den = n => Math.round(n).toLocaleString('de-DE') + ' ден';
@@ -1548,9 +1573,11 @@ reqForm.addEventListener('submit', e => {
     const ccmZaProc = ccm || (gor === 'd' ? 2000 : 1600);
     const godF = god <= 2005 ? 1.15 : god <= 2009 ? 1.07 : god <= 2014 ? 1 : god <= 2018 ? 0.93 : 1.05;
     const izb = M[mod.value]; const odBaza = bezCo2 && izb && izb[3] === gor;
+    const eea = bezCo2 && !odBaza && mdIme() ? co2Baza(mar.value, mdIme(), gor, god) : null;
     if (odBaza) co2 = izb[7];
+    else if (eea) co2 = eea;
     else if (bezCo2) co2 = gor === 'e' ? 0 : Math.round((gor === 'd' ? 40 + ccmZaProc * 0.048 : 60 + ccmZaProc * 0.055) * godF);
-    if (bezCo2 && !odBaza && gor === 'ph') co2 = Math.round(co2 * 0.4);
+    if (bezCo2 && !odBaza && !eea && gor === 'ph') co2 = Math.round(co2 * 0.4);
     const odEU = document.getElementById('cOd').value === 'eu';
     const prevoz = 950, carStapka = +document.getElementById('cPot').value / 100;
     const osnovaE = cena + prevoz, B = osnovaE * KURS;
@@ -1574,13 +1601,14 @@ reqForm.addEventListener('submit', e => {
      </tbody></table>
      <div class="ctot"><span>Вкупно до таблички, со возилото</span><b>${eur(minE)} – ${eur(maxE)}</b></div>
      ${odBaza ? `<p class="cwarn"><b>CO₂ автоматски од нашата база: околу ${co2} g/km</b> (${izb[0]} ${izb[1]} ${izb[2]}). Ова е просечна вредност за тој мотор, кај поединечни возила може да отстапува неколку грама. Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
-     ${bezCo2 && !odBaza && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
+     ${eea ? `<p class="cwarn"><b>CO₂ автоматски од европската база: околу ${co2} g/km</b> (${mar.value} ${mdIme()}, ${god}). Ова е просек за тој модел и гориво, кај поединечен мотор може да отстапува. Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
+     ${bezCo2 && !odBaza && !eea && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
      <a href="${CARVERTICAL_LINK}" target="_blank" rel="noopener" class="calc-vin" id="calcVin"><b class="pct">−20%</b><span><b>Пред да купите, проверете ја шасијата.</b> Навиени километри, сообраќајки, кражба. Една проверка е поевтина од една грешка. <em>Провери →</em></span></a>
      <a href="#barane" class="btn btn-primary calc-cta" id="calcCta">Испрати ми точна понуда →</a>
      <a href="https://m.me/100086952212096" target="_blank" rel="noopener" data-msg="kalkulator" class="calc-cta" style="background:#0084ff;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 3 1.4 5.6 3.7 7.3V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg>Прашајте на Messenger</a>
-     <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 15 €</a>, која се одбива ако продолжите со увозот.</p>
+     <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 10 €</a>, која се одбива ако продолжите со увозот.</p>
     </div>`;
     try { gtag('event', 'kalkulator', {cena: Math.round(cena)}); } catch (e2) {}
     document.getElementById('calcVin').addEventListener('click', () => { try { gtag('event', 'carvertical_klik', {mesto: 'kalkulator'}); } catch (e4) {} });
