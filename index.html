@@ -610,7 +610,7 @@ details p a{color:var(--fg)}
      <label class="cf">Модел и мотор<select id="cMod" disabled><option value="">Прво изберете марка</option></select></label>
      <label class="cf">Гориво<select id="cGor"><option value="d">Дизел</option><option value="b">Бензин / ТНГ</option><option value="ph">Plug-in хибрид</option><option value="e">Електрично</option></select></label>
      <label class="cf">Година<select id="cGod"><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012" selected>2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">постара од 2000</option></select></label>
-     <label class="cf">Мотор (литри)<select id="cCcm"><option value="">Не знам</option><option value="1000">1.0</option><option value="1200">1.2</option><option value="1400">1.4</option><option value="1500">1.5</option><option value="1600">1.6</option><option value="1800">1.8</option><option value="2000">2.0</option><option value="2200">2.2</option><option value="2500">2.5</option><option value="3000">3.0</option><option value="3500">3.5 и повеќе</option></select></label>
+     <label class="cf">Мотор<select id="cCcm"><option value="">Не знам</option><option value="1000">1.0</option><option value="1200">1.2</option><option value="1400">1.4</option><option value="1500">1.5</option><option value="1600">1.6</option><option value="1800">1.8</option><option value="2000">2.0</option><option value="2200">2.2</option><option value="2500">2.5</option><option value="3000">3.0</option><option value="3500">3.5 и повеќе</option></select></label>
      <label class="cf">CO₂ (g/km), ако го знаете<input id="cCo2" inputmode="numeric" placeholder="пр. 130"></label>
      <label class="cf">Документ за потекло EUR.1<select id="cPot"><option value="5">Нема / не знам (царина 5%)</option><option value="0">Има, возилото е од ЕУ (царина 0%)</option></select></label>
     </div>
@@ -1530,10 +1530,28 @@ reqForm.addEventListener('submit', e => {
     return god < Math.min(...ys) ? Math.round(f[y] * godF(god) / godF(y)) : f[y];
   };
   const mdIme = () => mod.value.startsWith('m:') ? mod.value.slice(2) : '';
+  // Мотори за избраниот модел: [гориво, литри, kW, CO2 NEDC (2015), CO2 WLTP (2023)]
+  const ccSel = document.getElementById('cCcm'), ccOrig = ccSel.innerHTML;
+  const GOR = {d: 'дизел', b: 'бензин', ph: 'plug-in хибрид'};
+  const motori = () => ((B[mar.value] || {})[mdIme()] || {}).e || [];
+  const izbMotor = () => ccSel.value.startsWith('e:') ? motori()[+ccSel.value.slice(2)] : null;
+  const co2Motor = (e, god) => {
+    if (god >= 2019 && e[4]) return e[4];
+    if (e[3]) return god >= 2010 ? e[3] : Math.round(e[3] * 1.07);
+    return e[4] || null;
+  };
+  const polniMotori = () => {
+    const e = motori();
+    if (!e.length) { if (ccSel.innerHTML !== ccOrig) ccSel.innerHTML = ccOrig; return; }
+    ccSel.innerHTML = '';
+    ccSel.add(new Option('Не знам', ''));
+    e.forEach((x, i) => ccSel.add(new Option(`${x[1].toFixed(1)} ${GOR[x[0]] || x[0]} · ${x[2]} kW / ${Math.round(x[2] * 1.36)} КС`, 'e:' + i)));
+  };
   const azurirajCo2 = () => {
     const co2In = document.getElementById('cCo2'), r = M[mod.value];
     if (r) { co2In.placeholder = `автоматски: околу ${r[7]} g/km`; return; }
-    const v = mdIme() && co2Baza(mar.value, mdIme(), document.getElementById('cGor').value, +document.getElementById('cGod').value);
+    const em = izbMotor(), god0 = +document.getElementById('cGod').value;
+    const v = em ? co2Motor(em, god0) : mdIme() && co2Baza(mar.value, mdIme(), document.getElementById('cGor').value, god0);
     co2In.placeholder = v ? `автоматски: околу ${v} g/km` : 'пр. 130';
   };
   mar.addEventListener('change', () => {
@@ -1544,10 +1562,13 @@ reqForm.addEventListener('submit', e => {
     const modeli = Object.keys(B[mar.value] || {});
     if (modeli.length) { const g = document.createElement('optgroup'); g.label = 'Сите модели'; modeli.forEach(m => g.append(new Option(m, 'm:' + m))); mod.append(g); }
     document.getElementById('cCo2').placeholder = 'пр. 130';
+    if (ccSel.innerHTML !== ccOrig) ccSel.innerHTML = ccOrig;
   });
   ['cGod'].forEach(id => document.getElementById(id).addEventListener('change', azurirajCo2));
+  ccSel.addEventListener('change', () => { const em = izbMotor(); if (em) document.getElementById('cGor').value = em[0]; azurirajCo2(); });
   mod.addEventListener('change', () => {
     const r = M[mod.value], co2In = document.getElementById('cCo2');
+    polniMotori();
     if (!r) { azurirajCo2(); return; }
     document.getElementById('cGor').value = r[3];
     const cc = document.getElementById('cCcm'), opts = [...cc.options].map(o => +o.value).filter(Boolean);
@@ -1569,11 +1590,13 @@ reqForm.addEventListener('submit', e => {
     if (!cena || cena < 100) { err.textContent = 'Внесете ја цената на возилото во евра.'; err.hidden = false; out.innerHTML=''; return; }
     const gor = document.getElementById('cGor').value, god = +document.getElementById('cGod').value, std = god >= 2019 ? 'w' : 'n';
     let co2 = num(document.getElementById('cCo2').value); const bezCo2 = !co2;
-    const ccm = +document.getElementById('cCcm').value || 0;
+    const motor = izbMotor();
+    const ccm = motor ? Math.round(motor[1] * 1000) : (+document.getElementById('cCcm').value || 0);
     const ccmZaProc = ccm || (gor === 'd' ? 2000 : 1600);
     const godF = god <= 2005 ? 1.15 : god <= 2009 ? 1.07 : god <= 2014 ? 1 : god <= 2018 ? 0.93 : 1.05;
     const izb = M[mod.value]; const odBaza = bezCo2 && izb && izb[3] === gor;
-    const eea = bezCo2 && !odBaza && mdIme() ? co2Baza(mar.value, mdIme(), gor, god) : null;
+    const odMotor = bezCo2 && !odBaza && motor && motor[0] === gor ? co2Motor(motor, god) : null;
+    const eea = odMotor || (bezCo2 && !odBaza && mdIme() ? co2Baza(mar.value, mdIme(), gor, god) : null);
     if (odBaza) co2 = izb[7];
     else if (eea) co2 = eea;
     else if (bezCo2) co2 = gor === 'e' ? 0 : Math.round((gor === 'd' ? 40 + ccmZaProc * 0.048 : 60 + ccmZaProc * 0.055) * godF);
@@ -1601,7 +1624,7 @@ reqForm.addEventListener('submit', e => {
      </tbody></table>
      <div class="ctot"><span>Вкупно до таблички, со возилото</span><b>${eur(minE)} – ${eur(maxE)}</b></div>
      ${odBaza ? `<p class="cwarn"><b>CO₂ автоматски од нашата база: околу ${co2} g/km</b> (${izb[0]} ${izb[1]} ${izb[2]}). Ова е просечна вредност за тој мотор, кај поединечни возила може да отстапува неколку грама. Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
-     ${eea ? `<p class="cwarn"><b>CO₂ автоматски од европската база: околу ${co2} g/km</b> (${mar.value} ${mdIme()}, ${god}). Ова е просек за тој модел и гориво, кај поединечен мотор може да отстапува. Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
+     ${eea ? `<p class="cwarn"><b>CO₂ автоматски од европската база: околу ${co2} g/km</b> (${mar.value} ${mdIme()}${odMotor ? ' ' + motor[1].toFixed(1) + ' ' + motor[2] + ' kW' : ''}, ${god}). ${odMotor ? 'Вредност за тој мотор од европската база на регистрирани возила.' : 'Ова е просек за тој модел и гориво; изберете мотор за поточна бројка.'} Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
      ${bezCo2 && !odBaza && !eea && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
