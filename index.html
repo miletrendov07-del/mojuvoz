@@ -413,7 +413,7 @@ details p a{color:var(--fg)}
   </div>
   <ol class="steps">
    <li><span class="who">Вие</span><h3>Пополнувате барање</h3><p>Што барате и до кој буџет, или линк до огласот што веќе сте го нашле.</p></li>
-   <li><span class="who">Мој Увоз</span><h3>Пресметка и проверка</h3><p>Вкупна цена до таблички и проверка на историјата по шасија преку carVertical.</p></li>
+   <li><span class="who">Мој Увоз</span><h3>Пресметка и проверка</h3><p>Вкупна цена до таблички и проверка на историјата по шасија преку carVertical и дали возилото може да се регистрира кај нас.</p></li>
    <li><span class="who">Вие</span><h3>Потврдувате</h3><p>Половина од надоместокот однапред. Парите за возилото се плаќаат посебно.</p></li>
    <li><span class="who">Мој Увоз и партнер</span><h3>Носење до таблички</h3><p>Купување, превоз, царинење, хомологација и регистрација. Обично 2–4 недели.</p></li>
   </ol>
@@ -440,11 +440,11 @@ details p a{color:var(--fg)}
    <div class="points">
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Бесплатно и без обврска.</b> Плаќате само ако ја прифатите понудата.</p></div>
     <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Вкупна цена однапред.</b> Со превоз и давачки, пред да платите било што.</p></div>
-    <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Еден повик, не десет.</b> Вашите податоци не ги даваме на никој друг.</p></div>
+    <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><p><b style="color:var(--fg)">Еден повик, не десет.</b> Вашите податоци ги користиме само за ова барање, ние и партнерот што го носи возилото.</p></div>
    </div>
    <a href="https://m.me/100086952212096" target="_blank" rel="noopener" data-msg="barane" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding:15px;border-radius:12px;background:#0084ff;color:#fff;font-weight:800;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 3 1.4 5.6 3.7 7.3V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg>Побрзо: пишете ни на Messenger</a>
   </div>
-  <form class="req" id="reqForm" novalidate>
+  <form class="req" id="reqForm" novalidate style="scroll-margin-top:68px">
    <fieldset class="f full" style="border:0;padding:0;margin:0">
     <legend style="font-weight:700;font-size:14px;margin-bottom:6px">Што ви треба?</legend>
     <div class="types">
@@ -531,7 +531,7 @@ details p a{color:var(--fg)}
     <li><b class="in">Другата половина</b> кога возилото ќе пристигне во Македонија.</li>
     <li><b class="in">Парите за возилото</b> се плаќаат посебно и не се дел од надоместокот.</li>
    </ul>
-   <p>Пред да платите било што, добивате писмена пресметка со сите трошоци до таблички.</p>
+   <p>Пред да платите било што, добивате писмена пресметка со сите трошоци до таблички и краток договор: што добивате, колку плаќате и кој за што одговара.</p>
   </div>
  </div>
 </section>
@@ -1612,6 +1612,7 @@ reqForm.addEventListener('submit', e => {
     if (gor === 'ph') dmv *= 0.5;
     const taksa = 1500, ddv = 0.18 * (B + carina + dmv + taksa), vk = carina + dmv + taksa + ddv;
     const vkE = vk / KURS, minE = cena + prevoz + vkE + 200, maxE = cena + prevoz + vkE + 400;
+    const nad = cena <= 5000 ? 500 : cena <= 10000 ? 650 : cena <= 15000 ? 800 : cena <= 20000 ? 1000 : 0;
     out.innerHTML = `<div class="cres">
      <table class="tbl"><tbody>
       <tr><td>Царина ${Math.round(carStapka*100)}%</td><td>${den(carina)}</td></tr>
@@ -1623,25 +1624,36 @@ reqForm.addEventListener('submit', e => {
       <tr><td>Шпедитер, хомологација, регистрација</td><td>околу 200–400 €</td></tr>
      </tbody></table>
      <div class="ctot"><span>Вкупно до таблички, со возилото</span><b>${eur(minE)} – ${eur(maxE)}</b></div>
+     <p class="hint" style="margin:0"><b style="color:var(--fg)">Ако го носиме ние:</b> ${nad ? `плус надоместок ${eur(nad)}, вкупно околу <b style="color:var(--fg)">${eur(minE + nad)} – ${eur(maxE + nad)}</b>.` : 'надоместокот за возила над 20.000 € е по договор.'}</p>
+     <a href="#reqForm" class="btn btn-primary calc-cta" id="calcCta">Најдете ми вакво возило →</a>
+     <a href="#reqForm" class="btn btn-line calc-cta" id="calcImam">Веќе го најдов, имам линк</a>
      ${odBaza ? `<p class="cwarn"><b>CO₂ автоматски од нашата база: околу ${co2} g/km</b> (${izb[0]} ${izb[1]} ${izb[2]}). Ова е просечна вредност за тој мотор, кај поединечни возила може да отстапува неколку грама. Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
      ${eea ? `<p class="cwarn"><b>CO₂ автоматски од европската база: околу ${co2} g/km</b> (${mar.value} ${mdIme()}${odMotor ? ' ' + motor[1].toFixed(1) + ' ' + motor[2] + ' kW' : ''}, ${god}). ${odMotor ? 'Вредност за тој мотор од европската база на регистрирани возила.' : 'Ова е просек за тој модел и гориво; изберете мотор за поточна бројка.'} Точната бројка е во сообраќајната или COC, поле V.7.</p>` : ''}
      ${bezCo2 && !odBaza && !eea && gor !== 'e' ? `<p class="cwarn"><b>CO₂ е проценето: околу ${co2} g/km</b>${ccm ? '' : ' (за просечен мотор ' + (gor === 'd' ? '2.0 дизел' : '1.6 бензин') + '; изберете мотор за поточна бројка)'}. Точната бројка ја има во сообраќајната или COC, поле V.7. Ако документите воопшто немаат CO₂, царината пресметува со 400 g/km и давачките се многу повисоки.</p>` : ''}
      ${odEU ? '<p class="cwarn">За земји надвор од Швајцарија и Германија превозот се договара посебно. Пратете ни линк од огласот и ќе ви кажеме точна цена.</p>' : ''}
      <p class="cwarn"><b>COC сертификат:</b> ако овој модел досега не е увезуван во Македонија, ќе ви треба COC. Чини околу 100–400 €, зависно од марката, и не е вклучен во пресметката.</p>
      <a href="${CARVERTICAL_LINK}" target="_blank" rel="noopener" class="calc-vin" id="calcVin"><b class="pct">−20%</b><span><b>Пред да купите, проверете ја шасијата.</b> Навиени километри, сообраќајки, кражба. Една проверка е поевтина од една грешка. <em>Провери →</em></span></a>
-     <a href="#barane" class="btn btn-primary calc-cta" id="calcCta">Испрати ми точна понуда →</a>
      <a href="https://m.me/100086952212096" target="_blank" rel="noopener" data-msg="kalkulator" class="calc-cta" style="background:#0084ff;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 3 1.4 5.6 3.7 7.3V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg>Прашајте на Messenger</a>
      <p class="hint" style="margin:0">Ова е проценка. Царината ја одредува вредноста по каталог според бројот на шасијата, па давачките може да бидат повисоки ако цената е многу ниска. За точна бројка: <a href="#barane">прецизна пресметка по шасија за 10 €</a>, која се одбива ако продолжите со увозот.</p>
     </div>`;
     try { gtag('event', 'kalkulator', {cena: Math.round(cena)}); } catch (e2) {}
     document.getElementById('calcVin').addEventListener('click', () => { try { gtag('event', 'carvertical_klik', {mesto: 'kalkulator'}); } catch (e4) {} });
-    document.getElementById('calcCta').addEventListener('click', () => {
-      const z = document.getElementById('zabeleska'), od = document.getElementById('cOd');
-      document.getElementById('budzetRacno').value = Math.round(maxE).toLocaleString('de-DE') + ' €';
-      z.value = `Од калкулатор: возило ${eur(cena)}, од ${od.options[od.selectedIndex].text}, проценка до таблички ${eur(minE)} – ${eur(maxE)}.` + (z.value ? '\n' + z.value : '');
-      try { gtag('event', 'kalkulator_ponuda'); } catch (e3) {}
-      setTimeout(() => { const i = document.getElementById('ime'); if (i) i.focus({preventScroll:true}); }, 600);
-    });
+    const voBaranje = imam => {
+      const $ = id => document.getElementById(id), z = $('zabeleska'), od = $('cOd');
+      const ime = izb ? `${izb[0]} ${izb[1]} ${izb[2]}` : mar.value ? [mar.value, mdIme(), motor ? motor[1].toFixed(1) : ''].filter(Boolean).join(' ') : '';
+      if (ime || $('model').value === $('model').dataset.avto) $('model').value = ime;
+      $('model').dataset.avto = ime;
+      $('godina').value = god;
+      $('gorivo').value = {d:'Дизел', b:'Бензин', ph:'Хибрид', e:'Електрично'}[gor];
+      $('budzetRacno').value = eur(maxE + nad);
+      $(imam ? 'v-imam' : 'v-najdi').checked = true; $('linkBox').hidden = !imam;
+      const staro = z.value.split('\n').filter(l => !l.startsWith('Од калкулатор:')).join('\n').trim();
+      z.value = `Од калкулатор: возило ${eur(cena)}, од ${od.options[od.selectedIndex].text}, проценка до таблички ${eur(minE)} – ${eur(maxE)} без надоместок.` + (staro ? '\n' + staro : '');
+      try { gtag('event', 'kalkulator_ponuda', {vid: imam ? 'imam' : 'najdi'}); } catch (e3) {}
+      setTimeout(() => { const i = $(imam ? 'link' : 'ime'); if (i) i.focus({preventScroll:true}); }, 600);
+    };
+    document.getElementById('calcCta').addEventListener('click', () => voBaranje(false));
+    document.getElementById('calcImam').addEventListener('click', () => voBaranje(true));
   });
 })();
 </script>
